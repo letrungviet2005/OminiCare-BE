@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: omnicare-be
+  datasource:
+    url: jdbc:h2:file:./data/omnicare;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=TRUE
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: UTC
+server:
+  port: ${PORT:3001}
+omnicare:
+  jwt:
+    secret: ${OMNICARE_JWT_SECRET:change-this-development-secret-to-at-least-32-bytes}
+    expiration-seconds: ${OMNICARE_JWT_EXPIRATION:28800}
+  cors-origin: ${OMNICARE_CORS_ORIGIN:http://localhost:5173}
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/omnicare}
+    username: ${DB_USERNAME:omnicare}
+    password: ${DB_PASSWORD:omnicare}
+  jpa:
+    hibernate:
+      ddl-auto: validate
