@@ -96,7 +96,7 @@ public class OmniCareService {
             d.elderId = e.id;
             d.elderName = e.name;
             d.name = "Camera Phòng " + e.room;
-            d.type = "Camera AI";
+            d.type = "camera";
             d.location = "Phòng " + e.room;
             d.status = i == 5 ? "offline" : "online";
             d.battery = i == 5 ? null : 90 - i * 5;
@@ -160,6 +160,20 @@ public class OmniCareService {
             e.modelVersion = "v1.0";
             events.save(e);
         }
+        String[] reportTypes = { "monthly", "weekly", "health", "incident", "ai" };
+        for (int i = 0; i < reportTypes.length; i++) {
+            Domain.Report r = new Domain.Report();
+            r.id = "R-00" + (i + 1);
+            r.name = "OmniCare " + reportTypes[i] + " report";
+            r.type = reportTypes[i];
+            r.status = "completed";
+            r.createdAt = Instant.now().minus(i * 3L, ChronoUnit.DAYS);
+            r.sizeBytes = 850_000L + i * 420_000L;
+            r.elderCount = "health".equals(r.type) ? 1 : (int) elders.count();
+            r.alertCount = Math.max(1, 12 - i);
+            r.downloadUrl = "/api/reports/" + r.id + "/download";
+            reports.save(r);
+        }
         preferences.save(new Domain.UserPreference("USR-001"));
         settings.save(new Domain.SystemSetting());
         for (int i = 1; i <= 4; i++) {
@@ -213,6 +227,10 @@ public class OmniCareService {
     public List<ResidentDto> residents(String q, String status) {
         return elders.findAll().stream().filter(e -> match(q, e.name, e.room) && matchStatus(status, e.status))
                 .map(this::resident).toList();
+    }
+
+    public ResidentDto resident(String id) {
+        return resident(elders.findById(id).orElseThrow(() -> notFound("Resident")));
     }
 
     private ResidentDto resident(Domain.Elder e) {
@@ -410,7 +428,7 @@ public class OmniCareService {
         List<Domain.Alert> raw = alerts.findAllByOrderByCreatedAtDesc().stream()
                 .filter(a -> match(q, a.id, a.title, a.message, a.elderName, a.familyName, a.deviceName)
                         && matchStatus(type, a.type) && matchStatus(risk, a.riskLevel)
-                        && matchStatus(severity, a.severity) && matchStatus(status, normalizeStatus(status, a.status)))
+                        && matchStatus(normalizeStatus(status), a.status))
                 .toList();
         Comparator<Domain.Alert> c = Comparator.comparing(a -> a.createdAt);
         if ("riskLevel".equals(sortBy))
@@ -425,8 +443,8 @@ public class OmniCareService {
         return page(all, page, size);
     }
 
-    private String normalizeStatus(String requested, String actual) {
-        return "acknowledged".equals(requested) ? "in_progress" : actual;
+    private String normalizeStatus(String requested) {
+        return "acknowledged".equalsIgnoreCase(requested) ? "in_progress" : requested;
     }
 
     public AlertDto alert(String id) {

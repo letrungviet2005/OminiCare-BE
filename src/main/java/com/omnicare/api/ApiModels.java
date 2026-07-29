@@ -12,7 +12,7 @@ public final class ApiModels {
     public record UserDto(String id,String name,String email,String phone,String role,String avatar) {}
     public record AuthResponse(String token,String tokenType,Instant expiresAt,UserDto user) {}
     public record PageResponse<T>(List<T> data,long total,int page,int pageSize,int totalPages) {}
-    public record ResidentDto(String id,String name,int age,String room,String avatar,String status,Instant lastActivity,Health health) {}
+    public record ResidentDto(String id,String name,int age,String room,String avatar,String status,Instant lastActivity,Health healthMetrics) {}
     public record Health(int heartRate,String bloodPressure,int activity,int sleep) {}
     public record DashboardStats(int totalResidents,int activeAlerts,int camerasOnline,double avgResponseTime,int healthScore,List<Trend> trends) {}
     public record Trend(String label,double value,double change) {}

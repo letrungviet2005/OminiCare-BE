@@ -12,6 +12,6 @@ public class DashboardController {
     @GetMapping("/analytics/activity") public List<ActivityData> activity(){return service.activity();}
     @GetMapping("/analytics/health") public List<HealthMetric> health(){return service.health();}
     @GetMapping("/residents") public List<ResidentDto> residents(@RequestParam(required=false) String search,@RequestParam(required=false) String status){return service.residents(search,status);}
-    @GetMapping("/residents/{id}") public ResidentDto resident(@PathVariable String id){return service.residents(id,null).stream().filter(x->x.id().equals(id)).findFirst().orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Resident not found"));}
+    @GetMapping("/residents/{id}") public ResidentDto resident(@PathVariable String id){return service.resident(id);}
     @GetMapping("/monitoring/feed") public List<MonitoringFeed> feed(){return service.feed();}
 }

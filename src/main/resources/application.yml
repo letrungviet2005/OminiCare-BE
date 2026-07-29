@@ -33,4 +33,4 @@ spring:
     password: ${DB_PASSWORD:omnicare}
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: update

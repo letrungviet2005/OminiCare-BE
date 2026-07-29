@@ -25,8 +25,8 @@ public class OperationsController {
     @PutMapping("/users/me/password") public ResponseEntity<Void> password(Authentication a,@Valid @RequestBody PasswordChangeRequest r){service.changePassword(a.getName(),r);return ResponseEntity.noContent().build();}
     @GetMapping("/users/me/preferences") public PreferencesDto preferences(Authentication a){return service.preferences(a.getName());}
     @PutMapping("/users/me/preferences") public PreferencesDto preferences(Authentication a,@RequestBody PreferencesDto r){return service.updatePreferences(a.getName(),r);}
-    @GetMapping("/settings/detection") public DetectionSettingsDto detection(){return service.detection();}
-    @PutMapping("/settings/detection") @PreAuthorize("hasRole('ADMIN')") public DetectionSettingsDto detection(@Valid @RequestBody DetectionSettingsDto r){return service.updateDetection(r);}
+    @GetMapping({"/settings/detection","/settings/system"}) public DetectionSettingsDto detection(){return service.detection();}
+    @PutMapping({"/settings/detection","/settings/system"}) @PreAuthorize("hasRole('ADMIN')") public DetectionSettingsDto detection(@Valid @RequestBody DetectionSettingsDto r){return service.updateDetection(r);}
     @GetMapping("/notifications") public PageResponse<NotificationDto> notifications(@RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="20") int pageSize){return service.notificationPage(page,pageSize);}
     @PostMapping("/notifications/read-all") public ResponseEntity<Void> readAll(){service.readAll();return ResponseEntity.noContent().build();}
     @GetMapping("/search") public Map<String,Object> search(@RequestParam String q){return service.search(q);}
