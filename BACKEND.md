@@ -22,6 +22,21 @@ password: Admin123!
 
 Set `OMNICARE_JWT_SECRET` to a random secret of at least 32 bytes before deployment. For PostgreSQL, activate the `postgres` profile and configure `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`.
 
+## Remote MySQL
+
+The `mysql` profile connects only through the `DB_URL` you provide; it never falls back to a local MySQL instance. Create an empty database on your MySQL server, allow the machine running the backend to connect, then configure the connection values in the deployment environment (not in Git):
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = "mysql"
+$env:DB_URL = "jdbc:mysql://YOUR_MYSQL_HOST:3306/omnicare?useSSL=true&serverTimezone=UTC"
+$env:DB_USERNAME = "YOUR_MYSQL_USER"
+$env:DB_PASSWORD = "YOUR_MYSQL_PASSWORD"
+$env:OMNICARE_JWT_SECRET = "a-random-secret-with-at-least-32-bytes"
+mvn spring-boot:run
+```
+
+Hibernate will create and update the OmniCare tables on that remote database. For production, restrict the MySQL user's permissions to the `omnicare` database and use the TLS settings required by your MySQL provider.
+
 ## Authentication
 
 `POST /api/auth/login` is public. Every other API requires `Authorization: Bearer <token>`. Administrative mutations use method-level role checks. Tokens are stateless and expire after eight hours by default.

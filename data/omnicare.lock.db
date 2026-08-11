@@ -1,6 +1,6 @@
 #FileLock
-#Wed Jul 29 23:54:00 ICT 2026
-hostName=MSI
-id=19faecc1d2d4bd0ee5f17fe0c3aa83312e3b493884a
+#Wed Aug 05 23:04:55 GMT+07:00 2026
+hostName=tom
+id=19fd2abaa75abb8dbe211527a5e4a8fba7c3181325b
 method=file
-server=192.168.1.122\:57814
+server=192.168.1.76\:52249
