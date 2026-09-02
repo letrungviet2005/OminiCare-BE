@@ -30,3 +30,4 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource s=new UrlBasedCorsConfigurationSource(); s.registerCorsConfiguration("/**",c); return s;
     }
 }
+ 
